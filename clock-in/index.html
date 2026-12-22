@@ -156,7 +156,7 @@ const T = {
     okIn:'Clocked in', okOut:'Clocked out', bye:'Have a good shift!', byeOut:'Thank you, see you next time!',
     regTitle:'Register this tablet', regHint:'Manager only. Enter a tablet name and the admin code from the Settings tab.', regGo:'Register',
     badCode:'Wrong admin code.', notReg:'This tablet is not registered.', demo:'DEMO MODE – nothing is saved. Paste the Apps Script URL into index.html.',
-    offline:'No internet – clock-in is not possible right now. Use the fingerprint machine.', unknown:'Name not found. Ask the manager.', err:'Something went wrong. Try again.',
+    offline:'No internet – clock-in is not possible right now. Write your name and time on paper and tell the manager.', unknown:'Name not found. Ask the manager.', err:'Something went wrong. Try again.',
     groups:{ 'Front':'Front', 'Kitchen':'Kitchen', 'Back kitchen':'Back kitchen', 'Part-time':'Part-time' } },
   zh: { sub:'员工打卡', hint:'请点您的名字', pin:'请输入4位密码', cancel:'取消',
     in:'上班打卡', out:'下班打卡', inShort:'上班中', since:'上班时间', look:'请看镜头，然后按下按钮',
@@ -165,7 +165,7 @@ const T = {
     okIn:'上班打卡成功', okOut:'下班打卡成功', bye:'工作愉快！', byeOut:'辛苦了，下次见！',
     regTitle:'登记这台平板', regHint:'仅限经理。输入平板名称和 Settings 页的管理码。', regGo:'登记',
     badCode:'管理码错误。', notReg:'这台平板还没登记。', demo:'演示模式 – 不会保存。请把 Apps Script 网址贴到 index.html。',
-    offline:'没有网络，现在无法打卡。请用指纹机。', unknown:'找不到名字，请找经理。', err:'出错了，请再试一次。',
+    offline:'没有网络，现在无法打卡。请把名字和时间写在纸上，并告诉经理。', unknown:'找不到名字，请找经理。', err:'出错了，请再试一次。',
     groups:{ 'Front':'前厅', 'Kitchen':'厨房', 'Back kitchen':'后厨', 'Part-time':'兼职' } },
   my: { sub:'ဝန်ထမ်း အလုပ်ချိန်မှတ်', hint:'သင့်နာမည်ကို နှိပ်ပါ', pin:'PIN နံပါတ် ၄ လုံး ရိုက်ထည့်ပါ', cancel:'မလုပ်တော့ပါ',
     in:'အလုပ်ဝင်', out:'အလုပ်ဆင်း', inShort:'အလုပ်ချိန်', since:'ဝင်ချိန်', look:'ကင်မရာကို ကြည့်ပြီး ခလုတ်ကို နှိပ်ပါ',
@@ -174,7 +174,7 @@ const T = {
     okIn:'အလုပ်ဝင် မှတ်ပြီး', okOut:'အလုပ်ဆင်း မှတ်ပြီး', bye:'အလုပ် အဆင်ပြေပါစေ!', byeOut:'ကျေးဇူးတင်ပါတယ်။ နောက်မှ တွေ့မယ်!',
     regTitle:'ဤ တက်ဘလက်ကို မှတ်ပုံတင်ပါ', regHint:'မန်နေဂျာ သာ။', regGo:'မှတ်ပုံတင်',
     badCode:'Admin code မှားနေသည်။', notReg:'ဤ တက်ဘလက် မှတ်ပုံမတင်ရသေးပါ။', demo:'DEMO MODE – nothing is saved.',
-    offline:'အင်တာနက် မရှိပါ။ လက်ဗွေစက်ကို သုံးပါ။', unknown:'နာမည် မတွေ့ပါ။ မန်နေဂျာကို မေးပါ။', err:'အမှား ဖြစ်သွားသည်။ ထပ်ကြိုးစားပါ။',
+    offline:'အင်တာနက် မရှိပါ။ မန်နေဂျာကို ပြောပါ။', unknown:'နာမည် မတွေ့ပါ။ မန်နေဂျာကို မေးပါ။', err:'အမှား ဖြစ်သွားသည်။ ထပ်ကြိုးစားပါ။',
     groups:{ 'Front':'ရှေ့ပိုင်း', 'Kitchen':'မီးဖိုချောင်', 'Back kitchen':'နောက်ဖေး မီးဖိုချောင်', 'Part-time':'အချိန်ပိုင်း' } }
 };
 let lang = localStorage.getItem('ci_s2_lang') || 'en';

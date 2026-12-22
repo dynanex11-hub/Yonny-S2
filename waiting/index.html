@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Waiting List S2</title>
+<meta name="theme-color" content="#F26B1D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Waiting List">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --brand:#F26B1D; --brand-d:#D9560C; --brand-soft:#FFF1E7;
+  --bg:#F7F5F2; --card:#fff; --ink:#22201C; --muted:#857D73; --line:#ECE6DE;
+  --green:#2E8B57; --green-soft:#E6F4EC; --amber:#D99A00; --amber-soft:#FFF6DB;
+  --red:#D23B2A; --red-soft:#FDECEA; --wa:#1FA855; --blue:#2F6DB5;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
+a{color:inherit;text-decoration:none}
+
+/* header */
+header{position:sticky;top:0;z-index:10;background:var(--brand);color:#fff;padding:12px 14px 10px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.hrow{display:flex;align-items:center;gap:10px}
+.brand{flex:1;min-width:0}
+.brand b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand span{font-size:12px;opacity:.85}
+.clock{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.lang{display:flex;background:rgba(255,255,255,.2);border-radius:999px;padding:2px}
+.lang button{padding:5px 9px;border-radius:999px;font-size:12px;font-weight:600;color:#fff}
+.lang button.on{background:#fff;color:var(--brand-d)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.stat{background:rgba(255,255,255,.16);border-radius:10px;padding:6px 4px;text-align:center}
+.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;opacity:.9}
+.duty{display:flex;align-items:center;gap:8px;margin-top:8px;background:rgba(255,255,255,.16);border-radius:10px;padding:6px 8px 6px 12px;font-size:14px}
+.duty b{font-size:15px}
+.duty .sp{flex:1}
+.duty button{background:#fff;color:var(--brand-d);font-weight:800;border-radius:8px;padding:7px 12px;font-size:13px}
+.duty.none{background:var(--ink)}
+.duty.none button{background:var(--brand);color:#fff}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.who button{min-height:54px;border-radius:12px;border:1.5px solid var(--line);font-size:16px;font-weight:700;background:#fff}
+.who button.me{background:var(--brand);border-color:var(--brand);color:#fff}
+.by{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.offline{display:none;background:var(--red);color:#fff;text-align:center;font-size:13px;padding:6px}
+.offline.show{display:block}
+
+/* layout */
+main{max-width:760px;margin:0 auto;padding:12px 12px 110px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:9px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:600}
+.tab .n{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--line);font-size:12px}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab.on .n{background:rgba(255,255,255,.25)}
+
+.hint{background:var(--brand-soft);border:1px dashed var(--brand);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.hint b{color:var(--brand-d)}
+
+.list{display:grid;gap:10px}
+.empty{text-align:center;color:var(--muted);padding:50px 10px;font-size:15px}
+
+/* guest card */
+.g{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;position:relative}
+.g.next{border:2px solid var(--brand)}
+.g.called{background:var(--amber-soft);border-color:var(--amber)}
+.ghead{display:flex;gap:12px;align-items:flex-start}
+.qno{flex:none;width:68px;border-radius:12px;background:var(--ink);color:#fff;text-align:center;padding:8px 0 6px}
+.qno b{display:block;font-size:20px;letter-spacing:.5px}
+.qno span{font-size:11px;opacity:.75}
+.qA{background:#3D7BC4}.qB{background:#7E57C2}.qC{background:#D23B2A}
+.ginfo{flex:1;min-width:0}
+.gname{font-size:18px;font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--brand);color:#fff}
+.badge.warn{background:var(--red)}
+.gmeta{font-size:14px;color:var(--muted);margin-top:2px}
+.tags{margin-top:4px}
+.tag{display:inline-block;font-size:12px;padding:3px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand-d);margin:2px 4px 0 0;font-weight:600}
+.tag.note{background:#F1ECE4;color:var(--ink);font-weight:400}
+.wait{flex:none;text-align:right}
+.wait b{display:block;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.wait b small{font-size:13px;font-weight:600}
+.wait span{font-size:12px;color:var(--muted)}
+.w-ok{color:var(--green)}.w-mid{color:var(--amber)}.w-long{color:var(--red)}
+
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:5px;min-height:46px;border-radius:12px;font-size:15px;font-weight:700;text-align:center;padding:0 6px}
+.b-call{background:#EAF1FA;color:var(--blue)}
+.b-wa{background:var(--wa);color:#fff}
+.b-shout{background:var(--amber);color:#fff}
+.b-seat{background:var(--green);color:#fff;grid-column:span 2}
+.b-ns{background:var(--red-soft);color:var(--red)}
+.b-more{background:#F1ECE4}
+.b-dis{opacity:.35;pointer-events:none}
+.contact{margin-top:6px;font-size:13px;font-weight:600;padding:5px 10px;border-radius:8px;display:inline-block;background:#fff;border:1.5px solid var(--amber);color:#7a5600}
+.contact.over{border-color:var(--red)}
+.src{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:4px;vertical-align:1px}
+.src.walk{background:#EEF1F4;color:#55606B}
+.src.book{background:#E8F0FB;color:var(--blue)}
+.src.wa{background:#E7F7EE;color:#1C8B4B}
+.src.ph{background:#FFF1E6;color:#B5541B}
+.srcs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:4px}
+.srcs .chip{padding:10px 6px;text-align:center}
+.hold{margin-top:6px;font-size:13px;font-weight:700;padding:5px 10px;border-radius:8px;display:inline-block;background:var(--blue);color:#fff}
+.g.bk{border-left:5px solid var(--blue)}
+.bday{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:14px 2px 2px}
+.bcard{background:#fff;border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:16px;padding:12px}
+.bcard.off{opacity:.55;border-left-color:var(--line)}
+.btime{font-size:24px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}
+.bst{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#EEF1F4}
+.bst.Booked{background:#E8F0FB;color:var(--blue)}.bst.In{background:var(--amber-soft);color:#8a6200}
+.bst.Seated{background:var(--green-soft);color:var(--green)}.bst.No-show,.bst.Cancelled{background:var(--red-soft);color:var(--red)}
+.bacts{display:grid;grid-template-columns:1.6fr .7fr 1fr 1fr;gap:6px;margin-top:10px}
+.sent{font-size:12px;color:var(--green);font-weight:700;margin-top:4px}
+#bkFields{display:none}
+#bkFields.show{display:block}
+.tpick{display:flex;align-items:center;gap:4px}
+.tpick span{font-size:22px;font-weight:800}
+.tpick select{flex:1;min-width:0;padding:12px 6px;border:1.5px solid var(--line);border-radius:12px;font-size:18px;font-weight:700;font-family:inherit;background:#fff;color:var(--ink);min-height:50px;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
+.tpick select:focus{outline:none;border-color:var(--brand)}
+input[type=date],input[type=time]{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-size:17px;font-family:inherit;background:#fff;color:var(--ink);min-height:50px}
+.contact.over{background:var(--red);color:#fff}
+.done-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px}
+.st-Seated{color:var(--green);font-weight:700}.st-No-show{color:var(--red);font-weight:700}.st-Cancelled{color:var(--muted);font-weight:700}
+
+/* add button */
+.fab{position:fixed;left:12px;right:12px;bottom:14px;max-width:736px;margin:0 auto;height:58px;border-radius:16px;background:var(--brand);color:#fff;font-size:18px;font-weight:800;box-shadow:0 6px 18px rgba(242,107,29,.4);z-index:15}
+
+/* sheet (add form) */
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.sheet.show{display:flex}
+.panel{background:#fff;width:100%;max-width:760px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 20px}
+.panel h2{margin:0 0 6px;font-size:19px;display:flex;justify-content:space-between;align-items:center}
+.x{font-size:26px;line-height:1;padding:4px 8px;color:var(--muted)}
+label.l{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-weight:600}
+input[type=text],input[type=tel],textarea{width:100%;padding:13px;border:1.5px solid var(--line);border-radius:12px;font-size:17px;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--brand)}
+textarea{resize:none;min-height:48px}
+.pwarn{font-size:12px;color:var(--amber);margin-top:4px;display:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.step{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;height:52px}
+.step button{width:52px;height:100%;background:#F4EFE8;font-size:24px;font-weight:700}
+.step output{flex:1;text-align:center;font-size:22px;font-weight:800}
+.paxline{font-size:13px;color:var(--muted);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 14px;border-radius:999px;border:1.5px solid var(--line);font-size:15px;font-weight:600}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px;border-radius:12px;background:#F7F5F2;font-size:14px}
+.consent input{width:22px;height:22px;accent-color:var(--brand);flex:none;margin:0}
+.submit{width:100%;height:56px;margin-top:16px;border-radius:14px;background:var(--brand);color:#fff;font-size:18px;font-weight:800}
+.submit:disabled{opacity:.5}
+
+/* more menu */
+.menu .panel{padding-bottom:24px}
+.menu .btn{width:100%;margin-top:8px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;border-radius:12px;padding:10px 10px 10px 16px;font-size:15px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:.2s;z-index:40;max-width:92vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.toast button{background:rgba(255,255,255,.18);border-radius:8px;padding:7px 12px;font-weight:700;color:#fff}
+.busy{opacity:.6;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="brand"><b id="outlet">Waiting List</b><span id="dateTxt"></span></div>
+    <div style="text-align:right">
+      <div class="clock" id="clock">--:--</div>
+      <div class="lang" id="lang" style="margin-top:4px"><button data-l="en">EN</button><button data-l="zh">中文</button><button data-l="bm">BM</button></div>
+    </div>
+  </div>
+  <div class="duty none" id="duty"></div>
+  <div class="stats">
+    <div class="stat"><b id="sWait">0</b><span data-t="waiting"></span></div>
+    <div class="stat"><b id="sAvg">–</b><span data-t="avgWait"></span></div>
+    <div class="stat"><b id="sSeated">0</b><span data-t="seated"></span></div>
+    <div class="stat"><b id="sNo">0</b><span data-t="noShow"></span></div>
+  </div>
+</header>
+<div class="offline" id="offline" data-t="offline"></div>
+
+<main>
+  <div class="tabs" id="tabs"></div>
+  <div id="hint"></div>
+  <div class="list" id="list"><div class="empty" data-t="loading"></div></div>
+</main>
+
+<button class="fab" id="fab"></button>
+
+<!-- add guest -->
+<div class="sheet" id="addSheet">
+  <form class="panel" id="addForm" autocomplete="off">
+    <h2><span id="formTitle"></span><button type="button" class="x" data-close>×</button></h2>
+    <div id="bkFields" class="row2">
+      <div><label class="l" for="fDate" data-t="bkDate"></label><input id="fDate" type="date"></div>
+      <div><label class="l" for="fHour" data-t="bkTime"></label><div class="tpick"><select id="fHour"></select><span>:</span><select id="fMin"><option value="00">00</option><option value="15">15</option><option value="30">30</option><option value="45">45</option></select></div></div>
+    </div>
+    <label class="l" data-t="via"></label>
+    <div class="srcs" id="srcs"></div>
+    <label class="l" for="fName" data-t="name"></label>
+    <input id="fName" type="text" required maxlength="60">
+    <label class="l" for="fPhone" data-t="phone"></label>
+    <input id="fPhone" type="tel" inputmode="tel" placeholder="012-345 6789" maxlength="20">
+    <div class="pwarn" id="pwarn" data-t="phoneWarn"></div>
+    <div class="row2">
+      <div><label class="l" data-t="adults"></label>
+        <div class="step"><button type="button" data-k="adults" data-d="-1">−</button><output id="oAdults">2</output><button type="button" data-k="adults" data-d="1">+</button></div></div>
+      <div><label class="l" data-t="kids"></label>
+        <div class="step"><button type="button" data-k="kids" data-d="-1">−</button><output id="oKids">0</output><button type="button" data-k="kids" data-d="1">+</button></div></div>
+    </div>
+    <div class="paxline" id="paxline"></div>
+    <label class="l" data-t="remarks"></label>
+    <div class="chips" id="chips"></div>
+    <label class="l" for="fNote" data-t="notes"></label>
+    <textarea id="fNote" rows="1" maxlength="200"></textarea>
+    <button class="submit" id="fSubmit" type="submit"></button>
+  </form>
+</div>
+
+<!-- more menu -->
+<div class="sheet menu" id="moreSheet">
+  <div class="panel">
+    <h2><span id="moreTitle"></span><button type="button" class="x" data-close>×</button></h2>
+    <button class="btn b-more" id="mEdit" style="margin-bottom:8px">✏️ <span data-t="editGuest"></span></button>
+    <button class="btn b-more" id="mCancel" data-t="cancelGuest"></button>
+  </div>
+</div>
+
+<!-- WhatsApp language picker -->
+<div class="sheet menu" id="waSheet">
+  <div class="panel">
+    <h2><span id="waTitle"></span><button type="button" class="x" data-close>×</button></h2>
+    <div style="font-size:14px;color:var(--muted)" data-t="waPick"></div>
+    <div id="waBtns"></div>
+  </div>
+</div>
+
+<!-- who is on duty -->
+<div class="sheet menu" id="whoSheet">
+  <div class="panel">
+    <h2><span data-t="whoOnDuty"></span><button type="button" class="x" data-close>×</button></h2>
+    <div style="font-size:14px;color:var(--muted)" id="whoHint"></div>
+    <div class="who" id="whoBtns"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastTxt"></span><button id="toastUndo" data-t="undo"></button></div>
+
+<script>
+/* ================= text ================= */
+const T = {
+  en:{waiting:"Waiting",avgWait:"Avg wait",seated:"Seated",noShow:"No-show",offline:"Connection lost — retrying…",loading:"Loading…",
+      all:"All",done:"Done",addGuestBtn:"＋ Add guest",addGuest:"Add guest",name:"Name",phone:"Phone",phoneWarn:"Check the number — Malaysian mobiles start with 01 and have 10–11 digits.",
+      adults:"Adults",kids:"Kids",pax:"pax",remarks:"Remarks",notes:"Other notes",
+      addToQueue:"Add to queue",
+      call:"Call",wa:"WhatsApp",waPick:"Send WhatsApp in which language?",bookings:"Bookings",signIn:"Sign in",signOut:"Sign out",onDuty:"On duty",notSigned:"No one signed in",whoOnDuty:"Who is on duty?",signFirst:"Tap your name to sign in. Everything you do will be recorded under your name.",noStaff:"No staff names yet — add them in the Staff tab of the Google Sheet.",signedIn:"Signed in",signedOut:"Signed out",by:"by",addBookingBtn:"＋ Add booking",addBooking:"New booking",bkDate:"Date",bkTime:"Time",saveBooking:"Save booking",bkSaved:"Booking saved",srcWalk:"Walk-in",srcBook:"Booking",hold:"Hold a table · arriving",nextBook:"Next booking",joinsAt:"joins queue at",st_Booked:"Booked",st_In:"In queue",st_Cancelled:"Cancelled",confirm:"Send confirmation",confirmed:"Confirmation sent",cancelBk:"Cancel",emptyBook:"No upcoming bookings.",today:"Today",tomorrow:"Tomorrow",bkCancelled:"booking cancelled",bkRestored:"booking restored",m_call:"Phoned",m_wa:"WhatsApp sent",m_shout:"Called out",ago:"min ago",overdue:"seat next guest?",shout:"Called",seat:"Seated ✓",ns:"No-show",
+      next:"NEXT",called3:"Called 3× — skip?",inAt:"Added",min:"min",
+      empty:"No one waiting 🎉",emptyDone:"No finished guests yet.",
+      hintEarly:"1 table free? Next 1–2 pax:",cancelGuest:"Remove from queue (guest left)",
+      undo:"Undo",added:"Added",markedSeated:"seated",markedNs:"no-show",markedCancel:"removed",calledT:"called",
+      Seated:"Seated",NoShow:"No-show",Cancelled:"Left",at:"at",waited:"waited",
+      via:"Came via",srcPhone:"Phone call",edit:"Edit",editGuest:"Edit guest",editBooking:"Edit booking",saveChanges:"Save changes",updated:"Updated",editFail:"Could not save — check connection and try again.",
+      chips:["Birthday","Baby chair","Prefer round table"]},
+  zh:{waiting:"等候中",avgWait:"平均等候",seated:"已入座",noShow:"未到",offline:"网络中断 — 正在重试…",loading:"加载中…",
+      all:"全部",done:"已完成",addGuestBtn:"＋ 登记顾客",addGuest:"登记顾客",name:"姓名",phone:"电话",phoneWarn:"请检查号码 — 马来西亚手机号以01开头，10–11位数。",
+      adults:"大人",kids:"小孩",pax:"位",remarks:"备注",notes:"其他备注",
+      addToQueue:"加入排队",
+      call:"打电话",wa:"WhatsApp",waPick:"用哪种语言发送WhatsApp？",bookings:"订位",signIn:"签到",signOut:"签退",onDuty:"当班",notSigned:"尚未签到",whoOnDuty:"谁在当班？",signFirst:"点选你的名字签到。之后的操作都会记录在你的名下。",noStaff:"还没有员工名单 — 请在Google表格的Staff页添加。",signedIn:"已签到",signedOut:"已签退",by:"由",addBookingBtn:"＋ 新增订位",addBooking:"新增订位",bkDate:"日期",bkTime:"时间",saveBooking:"保存订位",bkSaved:"订位已保存",srcWalk:"现场排队",srcBook:"订位",hold:"请留桌 · 预计到达",nextBook:"下一个订位",joinsAt:"加入排队时间",st_Booked:"已订位",st_In:"排队中",st_Cancelled:"已取消",confirm:"发送确认",confirmed:"已发确认",cancelBk:"取消",emptyBook:"暂无订位。",today:"今天",tomorrow:"明天",bkCancelled:"订位已取消",bkRestored:"订位已恢复",m_call:"已打电话",m_wa:"已发WhatsApp",m_shout:"已叫号",ago:"分钟前",overdue:"可安排下一位",shout:"已叫号",seat:"入座 ✓",ns:"未到",
+      next:"下一位",called3:"已叫3次 — 跳过？",inAt:"登记",min:"分钟",
+      empty:"目前没有人排队 🎉",emptyDone:"暂无已完成的顾客。",
+      hintEarly:"只剩一张桌？下一组1–2位：",cancelGuest:"移出排队（顾客已离开）",
+      undo:"撤销",added:"已登记",markedSeated:"已入座",markedNs:"未到",markedCancel:"已移除",calledT:"已叫号",
+      Seated:"已入座",NoShow:"未到",Cancelled:"已离开",at:"于",waited:"等了",
+      via:"来源",srcPhone:"电话",edit:"修改",editGuest:"修改顾客资料",editBooking:"修改订位",saveChanges:"保存修改",updated:"已更新",editFail:"保存失败 — 请检查网络后再试。",
+      chips:["生日","婴儿椅","偏好圆桌"]},
+  bm:{waiting:"Menunggu",avgWait:"Purata",seated:"Duduk",noShow:"Tak hadir",offline:"Sambungan terputus — mencuba semula…",loading:"Memuatkan…",
+      all:"Semua",done:"Selesai",addGuestBtn:"＋ Tambah pelanggan",addGuest:"Tambah pelanggan",name:"Nama",phone:"Telefon",phoneWarn:"Semak nombor — nombor telefon Malaysia bermula 01, 10–11 digit.",
+      adults:"Dewasa",kids:"Kanak-kanak",pax:"orang",remarks:"Catatan",notes:"Nota lain",
+      addToQueue:"Masuk giliran",
+      call:"Telefon",wa:"WhatsApp",waPick:"Hantar WhatsApp dalam bahasa apa?",bookings:"Tempahan",signIn:"Log masuk",signOut:"Log keluar",onDuty:"Bertugas",notSigned:"Tiada yang log masuk",whoOnDuty:"Siapa bertugas?",signFirst:"Tekan nama anda untuk log masuk. Semua tindakan akan direkod di bawah nama anda.",noStaff:"Belum ada nama staf — tambah dalam tab Staff di Google Sheet.",signedIn:"Log masuk",signedOut:"Log keluar",by:"oleh",addBookingBtn:"＋ Tambah tempahan",addBooking:"Tempahan baru",bkDate:"Tarikh",bkTime:"Masa",saveBooking:"Simpan tempahan",bkSaved:"Tempahan disimpan",srcWalk:"Walk-in",srcBook:"Tempahan",hold:"Simpan meja · tiba",nextBook:"Tempahan seterusnya",joinsAt:"masuk giliran pada",st_Booked:"Ditempah",st_In:"Dalam giliran",st_Cancelled:"Dibatalkan",confirm:"Hantar pengesahan",confirmed:"Pengesahan dihantar",cancelBk:"Batal",emptyBook:"Tiada tempahan.",today:"Hari ini",tomorrow:"Esok",bkCancelled:"tempahan dibatalkan",bkRestored:"tempahan dipulihkan",m_call:"Ditelefon",m_wa:"WhatsApp dihantar",m_shout:"Dipanggil",ago:"min lalu",overdue:"beri giliran seterusnya?",shout:"Dipanggil",seat:"Duduk ✓",ns:"Tak hadir",
+      next:"SETERUSNYA",called3:"Dipanggil 3× — langkau?",inAt:"Ditambah",min:"min",
+      empty:"Tiada giliran 🎉",emptyDone:"Belum ada pelanggan selesai.",
+      hintEarly:"Tinggal 1 meja? Giliran 1–2 orang seterusnya:",cancelGuest:"Keluarkan dari giliran (pelanggan pergi)",
+      undo:"Batal",added:"Ditambah",markedSeated:"duduk",markedNs:"tak hadir",markedCancel:"dikeluarkan",calledT:"dipanggil",
+      Seated:"Duduk",NoShow:"Tak hadir",Cancelled:"Pergi",at:"pada",waited:"tunggu",
+      via:"Melalui",srcPhone:"Panggilan",edit:"Ubah",editGuest:"Ubah maklumat pelanggan",editBooking:"Ubah tempahan",saveChanges:"Simpan perubahan",updated:"Dikemas kini",editFail:"Gagal simpan — semak sambungan dan cuba lagi.",
+      chips:["Hari jadi","Kerusi bayi","Mahu meja bulat"]}
+};
+// WhatsApp message per language — note line appears once at the bottom
+const WA = {
+  en:(n,q,p,o)=>[`*${o}*`,``,`Hi ${n}, your table is ready! 🎉`,`Queue No: *${q}*`,`Pax: ${p}`,``,
+    `Please return to our shop within *10 minutes*.`,``,
+    `_Friendly reminder: after 10 minutes, we may seat the next guest. Thank you!_`].join("\n"),
+  zh:(n,q,p,o)=>[`*${o}*`,``,`${n} 您好，您的座位已准备好！🎉`,`号码：*${q}*`,`人数：${p}位`,``,
+    `请于 *10分钟* 内回到店里。`,``,
+    `_温馨提醒：逾时10分钟，座位或将安排给下一位顾客，谢谢！_`].join("\n"),
+  bm:(n,q,p,o)=>[`*${o}*`,``,`Hai ${n}, meja anda sudah sedia! 🎉`,`No. giliran: *${q}*`,`Bilangan: ${p} orang`,``,
+    `Sila kembali ke kedai kami dalam masa *10 minit*.`,``,
+    `_Peringatan mesra: selepas 10 minit, meja mungkin diberi kepada pelanggan seterusnya. Terima kasih!_`].join("\n")
+};
+
+// date/time labels for booking messages
+const WD = {en:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], zh:["周日","周一","周二","周三","周四","周五","周六"], bm:["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"]};
+const MO = {en:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], bm:["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogo","Sep","Okt","Nov","Dis"]};
+function dateLabel(ds, l){ const [y,m,d]=ds.split("-").map(Number); const wd=new Date(Date.UTC(y,m-1,d)).getUTCDay();
+  if(l==="zh") return `${m}月${d}日（${WD.zh[wd]}）`;
+  return `${WD[l][wd]}, ${d} ${MO[l][m-1]} ${y}`; }
+function timeLabel(ts, l){ const [H,M]=ts.split(":").map(Number); const mm=String(M).padStart(2,"0");
+  if(l==="zh") return `${H<12?"上午":H<14?"中午":H<19?"下午":"晚上"}${H>12?H-12:H}:${mm}`;
+  if(l==="bm") return `${H>12?H-12:H}:${mm} ${H<12?"pagi":H<14?"tengah hari":H<19?"petang":"malam"}`;
+  return `${H%12||12}:${mm}${H<12?"am":"pm"}`; }
+const BWA = {
+  en:(n,ds,ts,p,o)=>[`*${o}*`,``,`Hi ${n}, your booking is confirmed ✅`,`Date: *${dateLabel(ds,"en")}*`,`Time: *${timeLabel(ts,"en")}*`,`Pax: ${p}`,``,
+    `_Friendly reminder: please arrive on time. We hold your table for 10 minutes, after which it may go to the next guest. Thank you!_`].join("\n"),
+  zh:(n,ds,ts,p,o)=>[`*${o}*`,``,`${n} 您好，您的订位已确认 ✅`,`日期：*${dateLabel(ds,"zh")}*`,`时间：*${timeLabel(ts,"zh")}*`,`人数：${p}位`,``,
+    `_温馨提醒：请准时到达，订位保留10分钟，逾时座位或将安排给下一位顾客，谢谢！_`].join("\n"),
+  bm:(n,ds,ts,p,o)=>[`*${o}*`,``,`Hai ${n}, tempahan anda telah disahkan ✅`,`Tarikh: *${dateLabel(ds,"bm")}*`,`Masa: *${timeLabel(ts,"bm")}*`,`Bilangan: ${p} orang`,``,
+    `_Peringatan mesra: sila tiba tepat pada masanya. Meja disimpan selama 10 minit, selepas itu mungkin diberi kepada pelanggan seterusnya. Terima kasih!_`].join("\n")
+};
+
+// remark values saved to the sheet are always English so records stay consistent
+const CHIP_KEYS = ["Birthday","Baby chair","Prefer round table"];
+
+let lang = "en";
+try { lang = localStorage.getItem("wl_s2_lang") || "en"; } catch(e){}
+const t = k => (T[lang][k] !== undefined ? T[lang][k] : T.en[k]);
+
+/* ================= server bridge ================= */
+// Paste the Apps Script Web app URL (ends in /exec) between the quotes:
+const API = 'https://script.google.com/macros/s/AKfycbx7bRJcZk8asQj2ig3pXfWivrsA_ssoaXNBptCqH6UFYQ9x3vgQOMlFHHe3Ul6q8ogLHQ/exec';
+// Served by Apps Script → google.script.run. Hosted on GitHub → JSON API without Google cookies
+// (works on phones signed in to several Google accounts). Anywhere else → demo with sample data.
+const GAS = !!(window.google && google.script && google.script.run);
+const HAS_API = /^https:\/\/script\.google\.com\/.+\/exec$/.test(API);
+const DEMO = !GAS && !HAS_API;
+const api = (fn, ...args) => {
+  if (GAS) return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+  if (HAS_API) return fetch(API, {method:"POST", redirect:"follow", credentials:"omit",
+      headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({fn, args})})
+    .then(r => { if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(j => { if(!j.ok) throw new Error(j.error); return j.data; });
+  return new Promise((res, rej) => { try { res(Demo[fn](...args)); } catch(e){ rej(e); } });
+};
+const Demo = (() => {
+  const now = Date.now(), m = 60000;
+  let guests = [
+    {id:"d1",q:"B001",g:"B",name:"Mr Tan",phone:"012-345 6789",adults:3,kids:1,remarks:["Baby chair"],note:"",tIn:now-34*m,calls:1,tCall:now-12*m,tLast:now-12*m,lastMethod:"WhatsApp",status:"Waiting",tOut:null},
+    {id:"d2",q:"A001",g:"A",name:"Siti",phone:"013-222 1111",adults:2,kids:0,remarks:[],note:"",tIn:now-21*m,calls:0,tCall:null,status:"Waiting",tOut:null},
+    {id:"d3",q:"C001",g:"C",name:"Lim family",phone:"016-888 0000",adults:5,kids:2,remarks:["Birthday","Prefer round table"],note:"Cake at 8pm",tIn:now-12*m,calls:0,tCall:null,status:"Waiting",tOut:null},
+    {id:"d4",q:"A002",g:"A",name:"Jason",phone:"011-1234 5678",adults:1,kids:0,remarks:[],note:"",tIn:now-5*m,calls:0,tCall:null,status:"Waiting",tOut:null},
+    {id:"d5",q:"B002",g:"B",name:"Aunty Wong",phone:"012-999 8888",adults:4,kids:0,remarks:[],note:"",tIn:now-60*m,calls:2,tCall:now-40*m,status:"Seated",tOut:now-38*m}
+  ];
+  const seq = {A:2,B:2,C:1};
+  const LEAD=15, AFTER=2;
+  const ymd = ms => new Date(ms+8*3600000).toISOString().slice(0,10);
+  const hm = ms => new Date(ms+8*3600000).toISOString().slice(11,16);
+  const at = (mins) => { const ms=Math.ceil((now+mins*m)/(5*m))*5*m; return {ts:ms,date:ymd(ms),time:hm(ms)}; };
+  let bookings = [
+    Object.assign({id:"b1",no:"BK-01",name:"Ms Lee",phone:"012-777 1234",adults:2,kids:2,remarks:["Baby chair"],note:"",status:"Booked",confirmSent:"",queueNo:""},at(10)),
+    Object.assign({id:"b2",no:"BK-02",name:"Encik Faiz",phone:"019-555 6789",adults:6,kids:0,remarks:["Birthday"],note:"",status:"Booked",confirmSent:"",queueNo:""},at(75)),
+    Object.assign({id:"b3",no:"BK-03",name:"Wong",phone:"016-333 2222",adults:3,kids:0,remarks:[],note:"",status:"Booked",confirmSent:"",queueNo:""},at(24*60+30))
+  ];
+  function promote(){
+    bookings.filter(b=>b.status==="Booked" && b.date===ymd(Date.now()) && b.ts-LEAD*m<=Date.now()).sort((a,b)=>a.ts-b.ts).forEach(b=>{
+      const keys=guests.filter(g=>g.status==="Waiting").map(g=>g.sortKey||g.tIn).sort((a,c)=>a-c);
+      let k = keys.length>=AFTER ? keys[AFTER-1]+1 : (keys.length? keys[keys.length-1]+1 : Date.now());
+      while(keys.indexOf(k)>=0) k++;
+      const pax=b.adults+b.kids, grp=pax<=2?"A":pax<=4?"B":"C"; seq[grp]++;
+      const q=grp+String(seq[grp]).padStart(3,"0");
+      guests.push({id:"g"+b.id,q,g:grp,name:b.name,phone:b.phone,adults:b.adults,kids:b.kids,remarks:b.remarks,note:b.note,tIn:Date.now(),calls:0,tCall:null,status:"Waiting",tOut:null,source:"Booking ("+(b.source||"WhatsApp")+")",isBooking:true,bookTs:b.ts,sortKey:k,bid:b.id});
+      b.status="In queue"; b.queueNo=q;
+    });
+  }
+  const staff = ["Monica", "Janice", "Wai Ting", "Xin Ann", "Xiang Yun", "Zhi Chen", "Others"];
+  const snap = () => { promote(); return {staff,day:ymd(Date.now()),outlet:"S2",outletName:"Yonny 鱼你 · S2 (DEMO)",waOutlet:"Yonny 鱼你 · AEON Seremban 2",now:Date.now(),leadMin:LEAD,
+    guests:JSON.parse(JSON.stringify(guests)),bookings:JSON.parse(JSON.stringify(bookings.filter(b=>b.ts>=new Date(ymd(Date.now())+"T00:00:00+08:00").getTime()).sort((a,c)=>a.ts-c.ts)))}; };
+  return {
+    getQueue: snap,
+    addGuest(g){ const pax=g.adults+g.kids, grp=pax<=2?"A":pax<=4?"B":"C"; seq[grp]++;
+      guests.push({id:"d"+Date.now(),q:grp+String(seq[grp]).padStart(3,"0"),g:grp,name:g.name,phone:g.phone,adults:g.adults,kids:g.kids,remarks:g.remarks,note:g.note,tIn:Date.now(),calls:0,tCall:null,status:"Waiting",tOut:null,source:g.source||"Walk-in",sortKey:Date.now(),addedBy:g.by||""}); return snap(); },
+    updateGuest(id,a,s,m){ const x=guests.find(g=>g.id===id); if(!x) throw new Error("not found");
+      if(a==="call"){x.calls++; x.tCall=x.tCall||Date.now(); x.tLast=Date.now(); x.lastMethod={call:"Phone call",wa:"WhatsApp",shout:"Called out"}[m]||"Called out";}
+      else if(a==="seat"||a==="noshow"||a==="cancel"){x.status=a==="seat"?"Seated":a==="noshow"?"No-show":"Cancelled"; x.tOut=Date.now();}
+      else if(a==="restore"&&s){Object.assign(x,{status:s.status,calls:s.calls,tCall:s.tCall,tOut:s.tOut,tLast:s.tLast,lastMethod:s.lastMethod,log:s.log});}
+      if(x.bid){ const b=bookings.find(y=>y.id===x.bid); if(b) b.status = x.status==="Waiting"?"In queue":x.status; }
+      return snap(); },
+    editGuest(id,g){ const x=guests.find(y=>y.id===id); if(!x) throw new Error("not found");
+      Object.assign(x,{name:g.name,phone:g.phone,adults:g.adults,kids:g.kids,remarks:g.remarks,note:g.note}); if(!x.isBooking&&g.source) x.source=g.source; return snap(); },
+    editBooking(id,v){ const b=bookings.find(y=>y.id===id); if(!b) throw new Error("not found"); if(b.status!=="Booked") throw new Error("BOOKING_LOCKED");
+      Object.assign(b,{name:v.name,phone:v.phone,adults:v.adults,kids:v.kids,remarks:v.remarks,note:v.note,source:v.source||b.source,date:v.date,time:v.time,ts:new Date(v.date+"T"+v.time+":00+08:00").getTime()}); return snap(); },
+    signIn(name){ const s=snap(); s.dutyId="duty"+Date.now(); return s; },
+    signOut(){ return snap(); },
+    addBooking(b){ const ms=new Date(b.date+"T"+b.time+":00+08:00").getTime();
+      bookings.push({id:"b"+Date.now(),no:"BK-"+String(bookings.length+1).padStart(2,"0"),ts:ms,date:b.date,time:b.time,name:b.name,phone:b.phone,adults:b.adults,kids:b.kids,remarks:b.remarks,note:b.note,status:"Booked",confirmSent:"",queueNo:"",createdBy:b.by||"",source:b.source||"Walk-in"});
+      return snap(); },
+    updateBooking(id,a){ const b=bookings.find(y=>y.id===id); if(!b) throw new Error("not found");
+      if(a==="cancel") b.status="Cancelled"; else if(a==="restore") b.status=b.queueNo?"In queue":"Booked"; else if(a==="confirmSent") b.confirmSent=hm(Date.now());
+      return snap(); }
+  };
+})();
+
+/* ================= state ================= */
+let data = {guests:[], bookings:[], outletName:"Waiting List"};
+let skew = 0;           // server clock minus phone clock
+let filter = "all";
+let formMode = "queue";
+// who is on duty on THIS phone (kept until sign-out or the next day)
+let duty = {name:"", id:"", day:""};
+try { duty = JSON.parse(localStorage.getItem("wl_s2_duty")||"null") || duty; } catch(e){}
+function saveDuty(){ try { localStorage.setItem("wl_s2_duty", JSON.stringify(duty)); } catch(e){} }   // "queue" = add walk-in, "book" = add booking
+const form = {adults:2, kids:0, remarks:new Set(), source:"Walk-in"};
+const SRC = [["Walk-in","🚶","srcWalk"],["WhatsApp","💬","wa"],["Phone call","📞","srcPhone"]];
+const srcLabel = v => { const x = SRC.find(a=>a[0]===v); return x ? `${x[1]} ${t(x[2])}` : v; };
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const now = () => Date.now() + skew;
+const mins = (a,b) => Math.max(0, Math.floor(((b||now()) - a) / 60000));
+const hhmm = ms => { const d=new Date(ms); return d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kuala_Lumpur"}); };
+const intl = p => { let d=(p||"").replace(/\D/g,""); if(!d) return ""; if(d.startsWith("0")) d="60"+d.slice(1); else if(!d.startsWith("60")) d="60"+d; return d; };
+const phoneOk = p => { const d=(p||"").replace(/\D/g,""); return !d || /^(01\d{8,9}|601\d{8,9})$/.test(d); };
+
+function setData(d){ data = d; skew = (d.now||Date.now()) - Date.now(); $("offline").classList.remove("show");
+  if (duty.name && duty.day && d.day && duty.day !== d.day) { duty = {name:"", id:"", day:""}; saveDuty(); }
+  render(); }
+function renderDuty(){
+  const el = $("duty");
+  el.classList.toggle("none", !duty.name);
+  el.innerHTML = duty.name
+    ? `👤 <span>${t("onDuty")}:</span> <b>${esc(duty.name)}</b><span class="sp"></span><button id="dutyBtn">${t("signOut")}</button>`
+    : `👤 <span>${t("notSigned")}</span><span class="sp"></span><button id="dutyBtn">${t("signIn")}</button>`;
+  $("dutyBtn").onclick = () => duty.name ? signOutNow() : openWho();
+}
+function openWho(){
+  const names = data.staff || [];
+  $("whoHint").textContent = names.length ? t("signFirst") : t("noStaff");
+  $("whoBtns").innerHTML = names.map(n=>`<button data-who="${esc(n)}" class="${n===duty.name?"me":""}">${esc(n)}</button>`).join("");
+  $("whoSheet").classList.add("show");
+}
+$("whoBtns").addEventListener("click", e => {
+  const b = e.target.closest("[data-who]"); if(!b) return;
+  const name = b.dataset.who, prev = duty.id;
+  $("whoSheet").classList.remove("show");
+  duty = {name, id:"", day:data.day||""}; saveDuty(); renderDuty();
+  toast(`${t("signedIn")}: ${name}`);
+  api("signIn", name, prev||null).then(d => { duty.id = d.dutyId||""; saveDuty(); setData(d); }).catch(fail);
+});
+function signOutNow(){
+  const id = duty.id, name = duty.name;
+  duty = {name:"", id:"", day:""}; saveDuty(); renderDuty();
+  toast(`${t("signedOut")}: ${name}`);
+  if (id) api("signOut", id).then(setData).catch(fail);
+}
+// every action needs someone signed in, so the record shows who did it
+function needDuty(){ if (duty.name) return false; openWho(); return true; }
+function fail(e){ $("offline").classList.add("show"); console.error(e); }
+function refresh(){ return api("getQueue").then(setData).catch(fail); }
+
+/* ================= render ================= */
+function applyText(){
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  $("fab").textContent = filter==="book" ? t("addBookingBtn") : t("addGuestBtn");
+  document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.l===lang));
+  if ($("duty")) renderDuty();
+  $("srcs").innerHTML = SRC.map(([v,ic,k]) => `<button type="button" class="chip${form.source===v?" on":""}" data-src="${v}">${ic} ${esc(t(k))}</button>`).join("");
+  $("chips").innerHTML = CHIP_KEYS.map((k,i) => `<button type="button" class="chip${form.remarks.has(k)?" on":""}" data-chip="${k}">${esc(T[lang].chips[i])}</button>`).join("");
+  updatePax();
+}
+const chipLabel = k => { const i = CHIP_KEYS.indexOf(k); return i>=0 ? T[lang].chips[i] : k; };
+
+function waitClass(m){ return m>=30?"w-long":m>=15?"w-mid":"w-ok"; }
+
+function card(g, isNext){
+  const pax = g.adults + g.kids;
+  const waiting = g.status === "Waiting";
+  const w = waiting ? mins(g.tIn) : mins(g.tIn, g.tOut);
+  const tags = g.remarks.map(r => `<span class="tag">${esc(chipLabel(r))}</span>`).join("") + (g.note?`<span class="tag note">${esc(g.note)}</span>`:"");
+  const p = intl(g.phone);
+  const word = (n,k) => { let w=t(k).toLowerCase(); if(lang==="en"&&n===1) w=w.replace(/s$/,""); return `${n} ${w}`; };
+  const paxTxt = `${pax} ${t("pax")} (${word(g.adults,"adults")}${g.kids?`, ${word(g.kids,"kids")}`:""})`;
+  let body;
+  if (waiting){
+    body = `<div class="acts">
+      <a class="btn b-call${p?"":" b-dis"}" data-a="call" data-m="call" data-id="${g.id}" href="tel:+${p}" target="_top">📞 ${t("call")}</a>
+      <button class="btn b-wa${p?"":" b-dis"}" data-a="wa" data-id="${g.id}">${t("wa")}</button>
+      <button class="btn b-shout" data-a="call" data-m="shout" data-id="${g.id}">📣 ${t("shout")}${g.calls?` ${g.calls}×`:""}</button>
+      <button class="btn b-seat" data-a="seat" data-id="${g.id}">${t("seat")}</button>
+      <button class="btn b-ns" data-a="noshow" data-id="${g.id}">${t("ns")}</button>
+    </div>`;
+  } else {
+    const key = g.status==="No-show"?"NoShow":g.status;
+    body = `<div class="done-row"><span class="st-${g.status}">${t(key)} ${t("at")} ${hhmm(g.tOut)}</span>
+      <button class="btn b-more" style="min-height:38px;padding:0 14px" data-a="undoStatus" data-id="${g.id}">↩ ${t("undo")}</button></div>`;
+  }
+  return `<div class="g${waiting&&isNext?" next":""}${waiting&&g.calls?" called":""}${g.isBooking||g.source==="WhatsApp booking"?" bk":""}">
+    <div class="ghead">
+      <div class="qno q${g.g}"><b>${esc(g.q)}</b><span>${pax} ${t("pax")}</span></div>
+      <div class="ginfo">
+        <div class="gname">${esc(g.name)} ${waiting&&isNext?`<span class="badge">${t("next")}</span>`:""}${waiting&&g.calls>=3?`<span class="badge warn">${t("called3")}</span>`:""}
+          ${waiting?`<button class="x" style="margin-left:auto;font-size:20px;padding:0 4px" data-a="more" data-id="${g.id}">⋯</button>`:""}</div>
+        <div class="gmeta">${(g.isBooking||g.source==="WhatsApp booking")?`<span class="src book">📅 ${t("srcBook")}${(()=>{const m=/\((.+)\)/.exec(g.source||"");return m?" · "+esc(srcLabel(m[1]).replace(/^\S+ /,"")):g.source==="WhatsApp booking"?" · WhatsApp":"";})()} ${g.bookTs?hhmm(g.bookTs):""}</span>`:`<span class="src ${g.source==="WhatsApp"?"wa":g.source==="Phone call"?"ph":"walk"}">${esc(srcLabel(g.source||"Walk-in"))}</span>`}${paxTxt}${g.phone?` · ${esc(g.phone)}`:""}</div>
+        <div class="tags">${tags}</div>
+        ${waiting&&(g.isBooking||g.source==="WhatsApp booking")&&g.bookTs&&now()<g.bookTs?`<div class="hold">🔒 ${t("hold")} ${hhmm(g.bookTs)}</div>`:""}
+        ${waiting&&g.tLast?(()=>{const lm=mins(g.tLast);const mk={"Phone call":"m_call","WhatsApp":"m_wa","Called out":"m_shout"}[g.lastMethod]||"m_shout";
+          return `<div class="contact${lm>=10?" over":""}">${lm>=10?"⏰":"🕒"} ${t(mk)} ${hhmm(g.tLast)} · <b>${lm} ${t("ago")}</b>${lm>=10?" — "+t("overdue"):""}</div>`;})():""}
+      </div>
+      <div class="wait"><b class="${waiting?waitClass(w):""}">${w}<small> ${t("min")}</small></b><span>${t("inAt")} ${hhmm(g.tIn)}</span>${g.addedBy&&g.addedBy!=="Staff"?`<span class="by">${t("by")} ${esc(g.addedBy)}</span>`:""}</div>
+    </div>${body}</div>`;
+}
+
+function render(){
+  $("outlet").textContent = data.outletName || "Waiting List";
+  renderDuty();
+  const G = data.guests || [];
+  const W = G.filter(g => g.status==="Waiting").sort((a,b)=>(a.sortKey||a.tIn)-(b.sortKey||b.tIn));
+  const D = G.filter(g => g.status!=="Waiting").sort((a,b)=>b.tOut-a.tOut);
+  const S = G.filter(g => g.status==="Seated");
+  $("sWait").textContent = W.length;
+  $("sSeated").textContent = S.length;
+  $("sNo").textContent = G.filter(g=>g.status==="No-show").length;
+  $("sAvg").textContent = S.length ? Math.round(S.reduce((a,g)=>a+mins(g.tIn,g.tOut),0)/S.length)+"m" : "–";
+
+  const cnt = k => W.filter(g=>g.g===k).length;
+  const tabs = [["all",t("all"),W.length],["book","📅 "+t("bookings"),(data.bookings||[]).filter(b=>b.status==="Booked").length],["A","1–2 "+t("pax"),cnt("A")],["B","3–4 "+t("pax"),cnt("B")],["C","5+ "+t("pax"),cnt("C")],["done",t("done"),D.length]];
+  $("tabs").innerHTML = tabs.map(x=>`<button class="tab${filter===x[0]?" on":""}" data-f="${x[0]}">${x[1]}<span class="n">${x[2]}</span></button>`).join("");
+
+  $("fab").textContent = filter==="book" ? t("addBookingBtn") : t("addGuestBtn");
+  if (filter==="book") { $("hint").innerHTML=""; renderBookings(); return; }
+
+  // seat-early hint: first in line is 3+ pax but a 1–2 pax group is waiting behind
+  const firstA = W.find(g=>g.g==="A");
+  let hint = (filter==="all" && W.length && W[0].g!=="A" && firstA)
+    ? `<div class="hint">💡 <span>${t("hintEarly")} <b>${esc(firstA.q)} · ${esc(firstA.name)}</b></span></div>` : "";
+  // next booking today that has not joined the queue yet
+  const nb = (data.bookings||[]).find(b=>b.status==="Booked" && b.date===data.day);
+  if (nb) hint += `<div class="hint" style="border-color:var(--blue);background:#EEF4FC">📅 <span>${t("nextBook")}: <b>${hhmm(nb.ts)} · ${esc(nb.name)} · ${nb.adults+nb.kids} ${t("pax")}</b> — ${t("joinsAt")} ${hhmm(nb.ts-(data.leadMin||15)*60000)}</span></div>`;
+  $("hint").innerHTML = hint;
+
+  const nextIds = new Set(); ["A","B","C"].forEach(k=>{ const f=W.find(g=>g.g===k); if(f) nextIds.add(f.id); });
+  if (filter==="all" && W[0]) { nextIds.clear(); nextIds.add(W[0].id); }
+  const rows = filter==="done" ? D : W.filter(g => filter==="all" || g.g===filter);
+  $("list").innerHTML = rows.length ? rows.map(g=>card(g, nextIds.has(g.id))).join("")
+    : `<div class="empty">${filter==="done"?t("emptyDone"):t("empty")}</div>`;
+}
+
+function renderBookings(){
+  const B = (data.bookings||[]);
+  if(!B.length){ $("list").innerHTML = `<div class="empty">${t("emptyBook")}</div>`; return; }
+  const tmr = (()=>{ const [y,m,d]=data.day.split("-").map(Number); return new Date(Date.UTC(y,m-1,d+1)).toISOString().slice(0,10); })();
+  let html="", last="";
+  B.forEach(b=>{
+    if(b.date!==last){ last=b.date; html += `<div class="bday">${b.date===data.day?t("today")+" · ":b.date===tmr?t("tomorrow")+" · ":""}${dateLabel(b.date, lang==="zh"?"zh":lang==="bm"?"bm":"en")}</div>`; }
+    const pax=b.adults+b.kids, p=intl(b.phone), off=b.status==="Cancelled"||b.status==="Seated"||b.status==="No-show";
+    const stKey = b.status==="Booked"?"st_Booked":b.status==="In queue"?"st_In":b.status==="Cancelled"?"st_Cancelled":b.status==="No-show"?"NoShow":"Seated";
+    const tags = b.remarks.map(r=>`<span class="tag">${esc(chipLabel(r))}</span>`).join("")+(b.note?`<span class="tag note">${esc(b.note)}</span>`:"");
+    let acts="";
+    if(b.status==="Booked") acts = `<div class="bacts">
+        <button class="btn b-wa${p?"":" b-dis"}" data-b="confirm" data-id="${b.id}">✅ ${t("confirm")}</button>
+        <a class="btn b-call${p?"":" b-dis"}" href="tel:+${p}" target="_top">📞</a>
+        <button class="btn b-more" data-b="edit" data-id="${b.id}">✏️ ${t("edit")}</button>
+        <button class="btn b-ns" data-b="cancel" data-id="${b.id}">${t("cancelBk")}</button></div>`;
+    else if(b.status==="Cancelled") acts = `<div class="done-row"><span></span><button class="btn b-more" style="min-height:38px;padding:0 14px" data-b="restore" data-id="${b.id}">↩ ${t("undo")}</button></div>`;
+    html += `<div class="bcard${off?" off":""}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span class="btime">${hhmm(b.ts)}</span>
+        <span class="bst ${b.status==="In queue"?"In":b.status}">${t(stKey)}${b.queueNo?" · "+esc(b.queueNo):""}</span></div>
+      <div class="gname" style="margin-top:2px">${esc(b.name)}</div>
+      <div class="gmeta"><span class="src ${b.source==="WhatsApp"?"wa":b.source==="Phone call"?"ph":"walk"}">${esc(srcLabel(b.source||"WhatsApp"))}</span>${pax} ${t("pax")} (${b.adults}+${b.kids})${b.phone?` · ${esc(b.phone)}`:""}</div>
+      <div class="tags">${tags}</div>
+      ${b.createdBy?`<span class="by">${t("by")} ${esc(b.createdBy)}</span>`:""}
+      ${b.confirmSent?`<div class="sent">✓ ${t("confirmed")} ${esc(String(b.confirmSent).replace(/^\d{4}-\d{2}-\d{2} /,""))}</div>`:""}
+      ${acts}</div>`;
+  });
+  $("list").innerHTML = `<div class="list">${html}</div>`;
+}
+
+function openBookWa(id){
+  const b=(data.bookings||[]).find(x=>x.id===id); if(!b) return;
+  const p=intl(b.phone), pax=b.adults+b.kids, o=data.waOutlet||data.outletName;
+  $("waTitle").textContent=`📅 ${hhmm(b.ts)} · ${b.name}`;
+  const opts=[["en","English"],["zh","中文"],["bm","Bahasa Melayu"]];
+  $("waBtns").innerHTML=opts.map(([k,lbl])=>`<a class="btn b-wa" style="width:100%;margin-top:8px" data-walang="${k}" href="https://wa.me/${p}?text=${encodeURIComponent(BWA[k](b.name,b.date,b.time,pax,o))}" target="_blank" rel="noopener">${lbl}</a>`).join("");
+  $("waBtns").onclick=e=>{ if(e.target.closest("[data-walang]")){ $("waSheet").classList.remove("show"); b.confirmSent=hhmm(now()); render(); api("updateBooking", id, "confirmSent", duty.name).then(setData).catch(fail); } };
+  $("waSheet").classList.add("show");
+}
+function bookAct(id, a){
+  if (needDuty()) return;
+  const b=(data.bookings||[]).find(x=>x.id===id); if(!b) return;
+  if(a==="confirm") return openBookWa(id);
+  if(a==="edit") return openForm("editB", b);
+  if(a==="cancel"){ b.status="Cancelled"; render(); toast(`${b.name} ${t("bkCancelled")}`, ()=>bookAct(id,"restore")); return api("updateBooking", id, "cancel", duty.name).then(setData).catch(fail); }
+  if(a==="restore"){ b.status="Booked"; render(); toast(`${b.name} ${t("bkRestored")}`); return api("updateBooking", id, "restore", duty.name).then(setData).catch(fail); }
+}
+
+function tick(){
+  const d = new Date(now());
+  $("clock").textContent = d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kuala_Lumpur"});
+  const loc = lang==="zh"?"zh-CN":lang==="bm"?"ms-MY":"en-GB";
+  $("dateTxt").textContent = d.toLocaleDateString(loc,{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kuala_Lumpur"});
+}
+
+/* ================= toast + undo ================= */
+let undoFn = null, toastTimer;
+function toast(msg, undo){
+  $("toastTxt").textContent = msg; undoFn = undo || null;
+  $("toastUndo").style.display = undo ? "" : "none";
+  $("toast").classList.add("show"); clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ $("toast").classList.remove("show"); undoFn=null; }, 6000);
+}
+$("toastUndo").onclick = () => { $("toast").classList.remove("show"); if(undoFn){ const f=undoFn; undoFn=null; f(); } };
+
+/* ================= actions ================= */
+const snapOf = g => ({status:g.status, calls:g.calls, tCall:g.tCall, tOut:g.tOut, tLast:g.tLast, lastMethod:g.lastMethod, log:g.log});
+function act(id, action, method){
+  if (needDuty()) return;
+  const g = data.guests.find(x=>x.id===id); if(!g) return;
+  const before = snapOf(g);
+  const undo = () => api("updateGuest", id, "restore", before, null, duty.name).then(setData).catch(fail);
+  // optimistic update so the screen reacts instantly
+  if(action==="call"){ g.calls++; g.tCall=g.tCall||now(); g.tLast=now(); g.lastMethod={call:"Phone call",wa:"WhatsApp",shout:"Called out"}[method]||"Called out"; }
+  else { g.status = action==="seat"?"Seated":action==="noshow"?"No-show":"Cancelled"; g.tOut=now(); }
+  render();
+  const label = action==="call"?t("calledT"):action==="seat"?t("markedSeated"):action==="noshow"?t("markedNs"):t("markedCancel");
+  toast(`${g.q} ${label}`, undo);
+  api("updateGuest", id, action, null, method||null, duty.name).then(setData).catch(e=>{ fail(e); refresh(); });
+}
+
+$("list").addEventListener("click", e => {
+  const bk = e.target.closest("[data-b]"); if (bk) { e.preventDefault(); return bookAct(bk.dataset.id, bk.dataset.b); }
+  const b = e.target.closest("[data-a]"); if(!b) return;
+  const id = b.dataset.id, a = b.dataset.a;
+  if (a==="call" && b.tagName==="A") { if (!duty.name) { e.preventDefault(); openWho(); return; } act(id,"call",b.dataset.m); return; }   // let the link open (phone / WhatsApp)
+  e.preventDefault();
+  if (a==="more") return openMore(id);
+  if (a==="wa") { if (needDuty()) return; return openWa(id); }
+  if (a==="undoStatus") {
+    if (needDuty()) return;
+    const g = data.guests.find(x=>x.id===id); if(!g) return;
+    const before = snapOf(g);
+    g.status="Waiting"; g.tOut=null; render();
+    toast(`${g.q} → ${t("waiting")}`, () => api("updateGuest", id, "restore", before, null, duty.name).then(setData).catch(fail));
+    return api("updateGuest", id, "restore", {status:"Waiting", calls:g.calls, tCall:g.tCall, tOut:null, tLast:g.tLast, lastMethod:g.lastMethod, log:g.log}, null, duty.name).then(setData).catch(fail);
+  }
+  act(id, a, b.dataset.m);
+});
+$("tabs").addEventListener("click", e => { const b=e.target.closest("[data-f]"); if(b){ filter=b.dataset.f; render(); } });
+$("lang").addEventListener("click", e => { const b=e.target.closest("[data-l]"); if(!b) return; lang=b.dataset.l; try{localStorage.setItem("wl_s2_lang",lang);}catch(err){} applyText(); tick(); render(); });
+
+/* more menu */
+let moreId = null;
+function openMore(id){ const g=data.guests.find(x=>x.id===id); if(!g) return; moreId=id; $("moreTitle").textContent=`${g.q} · ${g.name}`; $("moreSheet").classList.add("show"); }
+function openWa(id){
+  const g=data.guests.find(x=>x.id===id); if(!g) return;
+  const p=intl(g.phone), pax=g.adults+g.kids, o=data.waOutlet||data.outletName;
+  $("waTitle").textContent=`${g.q} · ${g.name}`;
+  const opts=[["en","English"],["zh","中文"],["bm","Bahasa Melayu"]];
+  $("waBtns").innerHTML=opts.map(([k,lbl])=>`<a class="btn b-wa" style="width:100%;margin-top:8px" data-walang="${k}" href="https://wa.me/${p}?text=${encodeURIComponent(WA[k](g.name,g.q,pax,o))}" target="_blank" rel="noopener">${lbl}</a>`).join("");
+  $("waBtns").onclick=e=>{ if(e.target.closest("[data-walang]")){ $("waSheet").classList.remove("show"); act(id,"call","wa"); } };
+  $("waSheet").classList.add("show");
+}
+$("mCancel").onclick = () => { $("moreSheet").classList.remove("show"); if(moreId) act(moreId,"cancel"); };
+$("mEdit").onclick = () => { $("moreSheet").classList.remove("show"); const g=data.guests.find(x=>x.id===moreId); if(g) openForm("editQ", g); };
+
+/* sheets */
+document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => {
+  if (e.target === s || e.target.closest("[data-close]")) s.classList.remove("show");
+}));
+// booking hours (mall 10:00–22:30), shown as digital 24-hour time
+(function fillHours(){
+  let o = `<option value="">--</option>`;
+  for (let H = 10; H <= 22; H++) o += `<option value="${String(H).padStart(2,"0")}">${String(H).padStart(2,"0")}  (${H%12||12}${H<12?"am":"pm"})</option>`;
+  $("fHour").innerHTML = o;
+})();
+let editId = null;        // id of the guest / booking being edited
+function resetForm(){
+  $("addForm").reset(); form.adults=2; form.kids=0; form.remarks.clear(); form.source="Walk-in"; applyText(); $("pwarn").style.display="none";
+}
+// mode: "queue" add walk-in · "book" add booking · "editQ" edit a queue guest · "editB" edit a booking
+function openForm(mode, item){
+  if (needDuty()) return;
+  const wasEdit = formMode==="editQ" || formMode==="editB";
+  formMode = mode;
+  const bk = mode==="book" || mode==="editB", edit = mode==="editQ" || mode==="editB";
+  if (edit || wasEdit) resetForm();
+  editId = edit ? item.id : null;
+  if (edit){
+    $("fName").value = item.name || ""; $("fPhone").value = item.phone || ""; $("fNote").value = item.note || "";
+    form.adults = Math.max(1, item.adults||1); form.kids = item.kids||0; form.remarks = new Set(item.remarks||[]);
+    form.source = SRC.some(a=>a[0]===item.source) ? item.source : (mode==="editB" ? "WhatsApp" : "Walk-in");
+    if (mode==="editB"){
+      $("fDate").value = item.date;
+      const [H,M] = String(item.time||"").split(":");
+      $("fHour").value = H||"";
+      if (M && ![...$("fMin").options].some(o=>o.value===M)) $("fMin").insertAdjacentHTML("beforeend", `<option value="${esc(M)}">${esc(M)}</option>`);
+      $("fMin").value = M||"00";
+    }
+    applyText();
+    $("pwarn").style.display = phoneOk($("fPhone").value) ? "none" : "block";
+  }
+  $("formTitle").textContent = mode==="editQ" ? `${t("editGuest")} · ${item.q}` : mode==="editB" ? t("editBooking") : bk ? t("addBooking") : t("addGuest");
+  $("fSubmit").textContent = edit ? t("saveChanges") : bk ? t("saveBooking") : t("addToQueue");
+  $("bkFields").classList.toggle("show", bk);
+  const lockSrc = mode==="editQ" && item.isBooking;          // a booking's source is set on the booking
+  $("srcs").style.display = lockSrc ? "none" : ""; $("srcs").previousElementSibling.style.display = lockSrc ? "none" : "";
+  $("fDate").required = bk;
+  if (bk && !$("fDate").value) $("fDate").value = data.day || new Date(now()+8*3600000).toISOString().slice(0,10);
+  $("addSheet").classList.add("show");
+  setTimeout(()=> (edit ? $("fName") : bk ? $("fHour") : $("fName")).focus(), 150);
+}
+$("fab").onclick = () => openForm(filter==="book" ? "book" : "queue");
+
+/* add form */
+function updatePax(){ $("oAdults").textContent=form.adults; $("oKids").textContent=form.kids; const p=form.adults+form.kids; $("paxline").textContent = `= ${p} ${t("pax")} · ${p<=2?"A":p<=4?"B":"C"}`; }
+document.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => {
+  const k=b.dataset.k, min=k==="adults"?1:0;
+  form[k] = Math.min(30, Math.max(min, form[k] + Number(b.dataset.d))); updatePax();
+}));
+$("srcs").addEventListener("click", e => { const c=e.target.closest("[data-src]"); if(!c) return; form.source=c.dataset.src; applyText(); });
+$("chips").addEventListener("click", e => { const c=e.target.closest("[data-chip]"); if(!c) return; const k=c.dataset.chip; form.remarks.has(k)?form.remarks.delete(k):form.remarks.add(k); c.classList.toggle("on"); });
+$("fPhone").addEventListener("input", () => $("pwarn").style.display = phoneOk($("fPhone").value) ? "none" : "block");
+
+$("addForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("fName").value.trim(); if(!name){ $("fName").focus(); return; }
+  const g = {name, phone:$("fPhone").value.trim(), adults:form.adults, kids:form.kids, remarks:[...form.remarks], note:$("fNote").value.trim(), source:form.source, by:duty.name};
+  if (formMode==="editQ" || formMode==="editB") {
+    const isB = formMode==="editB";
+    if (isB) {
+      g.date = $("fDate").value; g.time = $("fHour").value ? $("fHour").value + ":" + $("fMin").value : "";
+      if(!g.date){ $("fDate").focus(); return; } if(!g.time){ $("fHour").focus(); return; }
+    }
+    $("fSubmit").disabled = true;
+    return api(isB ? "editBooking" : "editGuest", editId, g, duty.name).then(d => {
+      setData(d); $("addSheet").classList.remove("show"); resetForm(); formMode = isB ? "book" : "queue"; editId = null; render();
+      toast(`${t("updated")} · ${g.name}`);
+    }).catch(e => { fail(e); toast(t("editFail")); }).finally(()=> $("fSubmit").disabled = false);
+  }
+  if (formMode==="book") {
+    g.date = $("fDate").value; g.time = $("fHour").value ? $("fHour").value + ":" + $("fMin").value : "";
+    if(!g.date){ $("fDate").focus(); return; } if(!g.time){ $("fHour").focus(); return; }
+    $("fSubmit").disabled = true;
+    const beforeB = new Set((data.bookings||[]).map(x=>x.id));
+    return api("addBooking", g).then(d => {
+      setData(d);
+      const nb = (d.bookings||[]).find(x=>!beforeB.has(x.id));
+      $("addForm").reset(); form.adults=2; form.kids=0; form.remarks.clear(); form.source="Walk-in"; applyText(); $("pwarn").style.display="none";
+      $("addSheet").classList.remove("show"); filter="book"; render();
+      toast(`${t("bkSaved")} · ${g.time} · ${g.name}`);
+      if (nb && intl(nb.phone)) openBookWa(nb.id);   // offer the confirmation WhatsApp straight away
+    }).catch(fail).finally(()=> $("fSubmit").disabled = false);
+  }
+  $("fSubmit").disabled = true;
+  api("addGuest", g).then(d => {
+    const before = new Set(data.guests.map(x=>x.id));
+    setData(d);
+    const added = d.guests.find(x=>!before.has(x.id));
+    $("addForm").reset(); form.adults=2; form.kids=0; form.remarks.clear(); form.source="Walk-in"; applyText(); $("pwarn").style.display="none";
+    $("addSheet").classList.remove("show"); filter="all"; render();
+    if (added) toast(`${t("added")} ${added.q} · ${added.name}`, () => act(added.id,"cancel"));
+  }).catch(fail).finally(()=> $("fSubmit").disabled = false);
+});
+
+/* ================= start ================= */
+applyText(); tick(); refresh();
+setInterval(tick, 1000);
+setInterval(() => { render(); }, 30000);        // update wait minutes
+setInterval(() => { if(!document.hidden) refresh(); }, 15000);   // pick up changes from other phones
+document.addEventListener("visibilitychange", () => { if(!document.hidden) refresh(); });
+</script>
+</body>
+</html>
